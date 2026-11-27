@@ -1,0 +1,116 @@
+resource "aws_opensearchserverless_security_policy" "encryption" {
+  name = "${var.project_name}-encryption"
+  type = "encryption"
+
+  policy = jsonencode({
+    Rules = [{
+      ResourceType = "collection"
+      Resource     = ["collection/${var.project_name}-search"]
+    }]
+    AWSOwnedKey = true
+  })
+}
+
+resource "aws_opensearchserverless_security_policy" "network" {
+  name = "${var.project_name}-network"
+  type = "network"
+
+  policy = jsonencode([{
+    Description = "Public endpoint protected by IAM and data access policies"
+    Rules = [
+      {
+        ResourceType = "collection"
+        Resource     = ["collection/${var.project_name}-search"]
+      },
+      {
+        ResourceType = "dashboard"
+        Resource     = ["collection/${var.project_name}-search"]
+      }
+    ]
+    AllowFromPublic = true
+  }])
+}
+
+resource "aws_opensearchserverless_access_policy" "data_access" {
+  name = "${var.project_name}-access"
+  type = "data"
+
+  policy = jsonencode([{
+    Rules = [
+      {
+        ResourceType = "collection"
+        Resource     = ["collection/${var.project_name}-search"]
+        Permission   = ["aoss:DescribeCollectionItems"]
+      },
+      {
+        ResourceType = "index"
+        Resource     = ["index/${var.project_name}-search/*"]
+        Permission = [
+          "aoss:CreateIndex",
+          "aoss:DescribeIndex",
+          "aoss:ReadDocument",
+          "aoss:WriteDocument",
+          "aoss:UpdateIndex"
+        ]
+      }
+    ]
+    Principal = [
+      aws_iam_role.lambda_role.arn,
+      "arn:aws:iam::654654182107:user/cloud_user"
+    ]
+  }])
+}
+
+resource "aws_opensearchserverless_collection" "products" {
+  name             = "${var.project_name}-search"
+  type             = "SEARCH"
+  description      = "E-commerce product search"
+  standby_replicas = "DISABLED"
+
+  depends_on = [
+    aws_opensearchserverless_security_policy.encryption,
+    aws_opensearchserverless_security_policy.network,
+    aws_opensearchserverless_access_policy.data_access
+  ]
+}
+
+resource "aws_iam_role_policy" "opensearch_access" {
+  name = "${var.project_name}-opensearch-access"
+  role = aws_iam_role.lambda_role.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "aoss:APIAccessAll"
+      ]
+      Resource = aws_opensearchserverless_collection.products.arn
+    }]
+  })
+}
+
+resource "aws_iam_user_policy" "opensearch_access" {
+  name = "${var.project_name}-opensearch-access"
+  user = "cloud_user"
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "aoss:APIAccessAll",
+        "aoss:DashboardsAccessAll"
+      ]
+      Resource = aws_opensearchserverless_collection.products.arn
+    }]
+  })
+}
+
+output "opensearch_collection_endpoint" {
+  value = aws_opensearchserverless_collection.products.collection_endpoint
+}
+
+output "opensearch_dashboard_endpoint" {
+  value = aws_opensearchserverless_collection.products.dashboard_endpoint
+}

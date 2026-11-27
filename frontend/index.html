@@ -1,54 +1,350 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Serverless E-Commerce</title>
-  <style>
-    body { font-family: Arial, sans-serif; max-width: 850px; margin: 40px auto; padding: 20px; background: #f5f7fb; }
-    h1 { color: #172554; }
-    input, button { padding: 12px; margin: 6px 0; }
-    input { width: 95%; }
-    button { cursor: pointer; background: #1d4ed8; color: white; border: 0; border-radius: 5px; }
-    pre { background: white; padding: 16px; overflow-wrap: anywhere; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopNova | Online Store</title>
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f7f8fc;
+  color: #172033;
+}
+
+header {
+  background: white;
+  padding: 20px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 12px #0000000a;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.logo { font-size: 25px; font-weight: 800; color: #635bdb; }
+nav { display: flex; gap: 25px; align-items: center; }
+nav a { text-decoration: none; color: #454b5b; font-weight: 600; }
+
+.cart {
+  background: #635bdb;
+  color: white;
+  padding: 11px 18px;
+  border-radius: 25px;
+}
+
+.hero {
+  margin: 35px auto;
+  width: 86%;
+  min-height: 310px;
+  border-radius: 22px;
+  padding: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: white;
+  background: linear-gradient(110deg, #252653, #655cda);
+}
+
+.hero h1 { font-size: 42px; margin-bottom: 15px; }
+.hero p { color: #e2e0ff; line-height: 1.7; }
+.hero img { width: 240px; height: 210px; object-fit: contain; }
+
+.section {
+  width: 86%;
+  margin: 45px auto;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  gap: 15px;
+}
+
+.section-title h2 { font-size: 27px; }
+
+.search {
+  padding: 12px 16px;
+  width: 260px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  background: white;
+  border-radius: 17px;
+  padding: 16px;
+  box-shadow: 0 5px 22px #1820440b;
+  transition: .2s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 28px #18204416;
+}
+
+.card img {
+  width: 100%;
+  height: 185px;
+  object-fit: contain;
+  background: #f5f6fb;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.card h3 { margin: 16px 0 8px; font-size: 18px; }
+.price { color: #635bdb; font-size: 21px; font-weight: 800; }
+
+.card button, .add-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 14px;
+  border: none;
+  border-radius: 9px;
+  background: #635bdb;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card button:hover, .add-btn:hover { background: #4941bd; }
+
+.form-box {
+  background: white;
+  padding: 25px;
+  border-radius: 16px;
+  box-shadow: 0 5px 22px #1820440b;
+  max-width: 650px;
+}
+
+.form-box input {
+  width: 100%;
+  padding: 13px;
+  margin-top: 13px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+#message { margin-top: 15px; font-size: 14px; }
+
+footer {
+  margin-top: 70px;
+  background: #20213f;
+  color: #ddd;
+  padding: 30px;
+  text-align: center;
+}
+
+@media(max-width:650px) {
+  header { padding: 17px 5%; }
+  nav a { display: none; }
+  .hero { width: 92%; padding: 28px; }
+  .hero h1 { font-size: 29px; }
+  .hero img { width: 110px; }
+  .section { width: 92%; }
+  .section-title { align-items: flex-start; flex-direction: column; }
+  .search { width: 100%; }
+}
+</style>
 </head>
+
 <body>
-  <h1>AWS Serverless E-Commerce</h1>
-  <p>Products API demo</p>
-  <input id="api" value="https://br0pnwccjd.execute-api.us-east-1.amazonaws.com">
-  <button onclick="loadProducts()">Load Products</button>
-  <hr>
-  <input id="name" placeholder="Product name">
-  <input id="price" type="number" placeholder="Price">
-  <button onclick="addProduct()">Add Product</button>
-  <pre id="result">Connect your API to get started.</pre>
 
-  <script>
-    async function loadProducts() {
-      const url = document.getElementById("api").value.replace(/\/$/, "");
-      const result = document.getElementById("result");
-      try {
-        const res = await fetch(url + "/products");
-        result.textContent = JSON.stringify(await res.json(), null, 2);
-      } catch (e) { result.textContent = e.message; }
-    }
+<header>
+  <div class="logo">ShopNova.</div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#products">Products</a>
+    <a href="#add-product">Sell Product</a>
+    <span class="cart">🛒 Cart <span id="cartCount">0</span></span>
+  </nav>
+</header>
 
-    async function addProduct() {
-      const url = document.getElementById("api").value.replace(/\/$/, "");
-      const result = document.getElementById("result");
-      try {
-        const res = await fetch(url + "/products", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: document.getElementById("name").value,
-            price: Number(document.getElementById("price").value)
-          })
-        });
-        result.textContent = JSON.stringify(await res.json(), null, 2);
-      } catch (e) { result.textContent = e.message; }
-    }
-  </script>
+<section class="hero">
+  <div>
+    <h1>Discover Your<br>Next Favourite.</h1>
+    <p>Explore technology and everyday essentials.<br>
+    Great products, all in one place.</p>
+  </div>
+  <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=500"
+       alt="Electronics collection">
+</section>
+
+<section class="section" id="products">
+  <div class="section-title">
+    <div>
+      <h2>Featured Products</h2>
+      <p style="color:#777;margin-top:7px">Explore our latest collection</p>
+    </div>
+    <input class="search" id="search" placeholder="Search products..."
+           oninput="filterProducts()">
+  </div>
+
+  <div id="productList" class="products">
+    <p>Loading products...</p>
+  </div>
+</section>
+
+<section class="section" id="add-product">
+  <h2 style="margin-bottom:20px">Add a New Product</h2>
+
+  <div class="form-box">
+    <form id="productForm">
+      <input id="name" placeholder="Product name" required>
+      <input id="price" type="number" min="1" placeholder="Price (₹)" required>
+      <input id="imageUrl" type="url" placeholder="Product image URL (optional)">
+      <button class="add-btn" type="submit">Add Product</button>
+    </form>
+    <p id="message"></p>
+  </div>
+</section>
+
+<footer>
+  <h3>ShopNova.</h3>
+  <p style="margin-top:10px">Powered by AWS Serverless Architecture</p>
+  <p style="margin-top:8px">API Gateway · AWS Lambda · DynamoDB · S3</p>
+</footer>
+
+<script>
+const API = "https://br0pnwccjd.execute-api.us-east-1.amazonaws.com";
+
+let products = [];
+let cartCount = 0;
+
+const fallbackImages = [
+  "https://images.unsplash.com/photo-1496181133206-80ce9b88a853?w=600",
+  "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+  "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600",
+  "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600"
+];
+
+function imageFor(product, index) {
+  if (product.imageUrl) return product.imageUrl;
+
+  const name = (product.name || "").toLowerCase();
+
+  if (name.includes("laptop") || name.includes("computer"))
+    return fallbackImages[0];
+
+  if (name.includes("headphone") || name.includes("earphone"))
+    return fallbackImages[1];
+
+  if (name.includes("watch"))
+    return fallbackImages[3];
+
+  return fallbackImages[index % fallbackImages.length];
+}
+
+async function loadProducts() {
+  const list = document.getElementById("productList");
+  list.innerHTML = "<p>Loading products...</p>";
+
+  try {
+    const response = await fetch(`${API}/products`);
+    if (!response.ok) throw new Error("API request failed");
+
+    products = await response.json();
+    renderProducts(products);
+  } catch (error) {
+    list.innerHTML = "<p>Unable to load products. Please refresh and try again.</p>";
+    console.error(error);
+  }
+}
+
+function renderProducts(items) {
+  const list = document.getElementById("productList");
+
+  if (!items.length) {
+    list.innerHTML = "<p>No products available yet. Add your first product!</p>";
+    return;
+  }
+
+  list.innerHTML = items.map((product, index) => `
+    <div class="card">
+      <img src="${escapeHtml(imageFor(product, index))}"
+           alt="${escapeHtml(product.name)}"
+           onerror="this.src='${fallbackImages[0]}'">
+      <h3>${escapeHtml(product.name)}</h3>
+      <p class="price">₹${Number(product.price).toLocaleString("en-IN")}</p>
+      <button onclick="addToCart()">Add to Cart</button>
+    </div>
+  `).join("");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function filterProducts() {
+  const query = document.getElementById("search").value.toLowerCase();
+
+  renderProducts(products.filter(product =>
+    (product.name || "").toLowerCase().includes(query)
+  ));
+}
+
+function addToCart() {
+  cartCount++;
+  document.getElementById("cartCount").textContent = cartCount;
+}
+
+document.getElementById("productForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const message = document.getElementById("message");
+  const name = document.getElementById("name").value.trim();
+  const price = Number(document.getElementById("price").value);
+  const imageUrl = document.getElementById("imageUrl").value.trim();
+
+  if (!name || !Number.isFinite(price) || price <= 0) {
+    message.textContent = "Enter a valid product name and price.";
+    return;
+  }
+
+  message.textContent = "Adding product...";
+
+  try {
+    const response = await fetch(`${API}/products`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        price,
+        ...(imageUrl ? { imageUrl } : {})
+      })
+    });
+
+    if (!response.ok) throw new Error("Could not add product");
+
+    message.textContent = "Product added successfully!";
+    event.target.reset();
+    await loadProducts();
+  } catch (error) {
+    message.textContent = "Unable to add product. Please try again.";
+    console.error(error);
+  }
+});
+
+loadProducts();
+</script>
+
 </body>
 </html>
